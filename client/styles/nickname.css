@@ -1,0 +1,8 @@
+.nickname-screen h1 {
+  font-size: 40px;
+}
+
+.nickname-screen input {
+  width: 240px;
+  font-size: 18px;
+}

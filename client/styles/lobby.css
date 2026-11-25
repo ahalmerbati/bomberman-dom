@@ -1,0 +1,39 @@
+.lobby-screen {
+  flex-direction: row;
+  align-items: stretch;
+  gap: 24px;
+}
+
+.lobby-panel {
+  width: 260px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.counter {
+  font-size: 20px;
+  font-weight: bold;
+}
+
+.player-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.player-list li {
+  padding: 6px 10px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: #1d1f27;
+}
+
+.player-list li.me {
+  border-color: #f2a541;
+}
+
+.timer {
+  color: #f2a541;
+}
