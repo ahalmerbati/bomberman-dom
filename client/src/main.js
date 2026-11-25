@@ -1,0 +1,76 @@
+import { mount, setState, getState } from "../framework/index.js";
+import { connect, on } from "./socket.js";
+import { view } from "./views/index.js";
+
+
+const JOIN_ERRORS = {
+  nickname_taken: "That nickname is already taken.",
+  nickname_invalid: "Nickname must be 1 to 15 characters.",
+  room_full: "The room is full (4 players).",
+  game_in_progress: "A game is already running. Try again in a bit.",
+};
+
+mount(
+  document.getElementById("app"),
+  {
+    screen: "nickname",
+    connected: false,
+    error: "",
+    playerId: null,
+    nickname: "",
+    players: [],
+    timer: null,
+    messages: [],
+    chatError: "",
+  },
+  view,
+);
+
+
+on("join_ok", (data) => {
+  setState({ screen: "lobby", playerId: data.playerId, error: "" });
+});
+
+on("join_error", (data) => {
+  setState({ error: JOIN_ERRORS[data.reason] || `Could not join: ${data.reason}` });
+});
+
+on("lobby_update", (data) => {
+  setState({ players: data.players });
+});
+
+on("timer", (data) => {
+  setState({ timer: data.phase === "cancelled" ? null : data });
+});
+
+on("chat", (data) => {
+  const messages = [...getState().messages, data].slice(-100);
+  setState({ messages });
+
+  const box = document.getElementById("chat-messages");
+  if (box) box.scrollTop = box.scrollHeight;
+});
+
+on("chat_error", (data) => {
+  setState({ chatError: `Message not sent: ${data.reason}` });
+});
+
+on("game_start", () => {
+  setState({ screen: "game" });
+});
+
+on("state", () => {});
+on("map_update", () => {});
+on("life_lost", () => {});
+on("game_over", () => {});
+
+
+connect({
+  onOpen: () => setState({ connected: true }),
+  onClose: () =>
+    setState({
+      connected: false,
+      screen: "nickname",
+      error: "Lost connection to the server. Refresh the page.",
+    }),
+});
