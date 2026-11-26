@@ -82,6 +82,35 @@ func New(infos []model.PlayerInfo) *Game {
 	return game
 }
 
+// ---------- Methods the hub calls ----------
+func (g *Game) Map() [][]int {
+	return g.grid
+}
+
+func (g *Game) Players() []model.StartPlayer {
+	return nil
+}
+
+func (g *Game) HandleInput(playerID, action string) {
+	
+}
+
+func (g *Game) Tick(dt float64) []model.Event {
+	return nil
+}
+
+func (g *Game) State() any {
+	return nil
+}
+
+func (g *Game) RemovePlayer(playerID string) {
+	
+}
+
+func (g *Game) Result() (over bool, winnerID string) {
+	return
+}
+
 // ---------- Map ----------
 
 func generateMap() [][]int {
