@@ -1,48 +1,61 @@
 package game
 
 import (
-	"bomberman-dom/model"
 	"math/rand/v2"
+
+	"bomberman-dom/model"
 )
 
+// ---------- Settings ----------
+
+const cols, rows = 15, 13
+const blockChance = 0.7
+
+// Spawn corners as (x, y), in join order.
+var spawns = [4][2]float64{{1, 1}, {13, 1}, {1, 11}, {13, 11}}
+
+// ---------- Types ----------
+
+type Game struct {
+	grid       [][]int
+	players    []*Player
+	bombs      []*Bomb
+	explosions []*Explosion
+}
+
 type Player struct {
-	id             string
+	// who
+	id       string
+	nickname string
+
+	// position and movement
+	x, y           float64
+	dirX, dirY     float64
 	spawnX, spawnY float64
-	flameRange     int
-	speed          float64
-	nickname       string
-	x              float64
-	y              float64
-	dirX           float64
-	dirY           float64
-	lives          int
-	alive          bool
-	invincible     float64
-	maxBombs       int
+
+	// health
+	lives      int
+	alive      bool
+	invincible float64 // seconds left
+
+	// stats (power-ups change these)
+	maxBombs   int
+	flameRange int
+	speed      float64
 }
 
 type Bomb struct {
 	x, y    int
 	ownerId string
-	fuse    float64
+	fuse    float64 // seconds left
 }
 
 type Explosion struct {
 	x, y     int
-	timeLeft float64
+	timeLeft float64 // seconds left
 }
 
-type Game struct {
-	bombs      []*Bomb
-	explosions []*Explosion
-	players    []*Player
-	grid       [][]int
-}
-
-const cols, rows = 15, 13
-const blockChance = 0.7
-
-var spawns = [4][2]float64{{1, 1}, {13, 1}, {1, 11}, {13, 11}}
+// ---------- Setup ----------
 
 func New(infos []model.PlayerInfo) *Game {
 	game := &Game{
@@ -52,22 +65,24 @@ func New(infos []model.PlayerInfo) *Game {
 	for i, info := range infos {
 		player := &Player{
 			id:         info.ID,
-			spawnX:     spawns[i][0],
-			spawnY:     spawns[i][1],
-			flameRange: 1,
-			speed:      3,
 			nickname:   info.Nickname,
 			x:          spawns[i][0],
 			y:          spawns[i][1],
+			spawnX:     spawns[i][0],
+			spawnY:     spawns[i][1],
 			lives:      3,
 			alive:      true,
 			maxBombs:   1,
+			flameRange: 1,
+			speed:      3,
 		}
 		game.players = append(game.players, player)
 	}
 
 	return game
 }
+
+// ---------- Map ----------
 
 func generateMap() [][]int {
 	grid := make([][]int, rows)
