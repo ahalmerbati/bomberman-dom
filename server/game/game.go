@@ -88,11 +88,23 @@ func (g *Game) Map() [][]int {
 }
 
 func (g *Game) Players() []model.StartPlayer {
-	return nil
+	var result []model.StartPlayer
+
+	for _, p := range g.players {
+		player := model.StartPlayer{
+			PlayerInfo: model.PlayerInfo{ID: p.id, Nickname: p.nickname},
+			X:          p.x,
+			Y:          p.y,
+			Lives:      p.lives,
+		}
+		result = append(result, player)
+	}
+
+	return result
 }
 
 func (g *Game) HandleInput(playerID, action string) {
-	
+
 }
 
 func (g *Game) Tick(dt float64) []model.Event {
@@ -104,7 +116,7 @@ func (g *Game) State() any {
 }
 
 func (g *Game) RemovePlayer(playerID string) {
-	
+
 }
 
 func (g *Game) Result() (over bool, winnerID string) {

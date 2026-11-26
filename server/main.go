@@ -29,7 +29,7 @@ func main() {
 	}
 
 	room := hub.New(cfg, func(players []model.PlayerInfo) hub.Engine {
-		return game.NewFake(players)
+		return game.New(players)
 	})
 
 	mux := http.NewServeMux()
