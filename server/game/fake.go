@@ -3,11 +3,9 @@ package game
 import "bomberman-dom/model"
 
 const (
-	cols, rows = 15, 13
 	fakeSpeed  = 3.0 
 )
 
-var spawns = [4][2]float64{{1, 1}, {13, 1}, {1, 11}, {13, 11}}
 
 type fakePlayer struct {
 	info   model.PlayerInfo
