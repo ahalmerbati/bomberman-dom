@@ -7,6 +7,9 @@ const blockChance = 0.7
 // Spawn corners as (x, y), in join order.
 var spawns = [4][2]float64{{1, 1}, {13, 1}, {1, 11}, {13, 11}}
 
+// The 4 directions as (dx, dy): up, down, left, right.
+var dirs = [4][2]int{{0, -1}, {0, 1}, {-1, 0}, {1, 0}}
+
 // ---------- Types ----------
 type Game struct {
 	grid       [][]int
@@ -37,9 +40,10 @@ type Player struct {
 }
 
 type Bomb struct {
-	x, y    int
-	ownerId string
-	fuse    float64 // seconds left
+	x, y       int
+	ownerId    string
+	fuse       float64 // seconds left
+	flameRange int
 }
 
 type Explosion struct {

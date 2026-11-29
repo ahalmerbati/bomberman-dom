@@ -1,0 +1,59 @@
+package game
+
+import "math"
+
+func (g *Game) explode(b *Bomb) {
+	g.explosions = append(g.explosions, &Explosion{
+		x:        b.x,
+		y:        b.y,
+		timeLeft: 0.5,
+	})
+
+	for _, d := range dirs {
+		for i := 1; i <= b.flameRange; i++ {
+			x := b.x + d[0]*i
+			y := b.y + d[1]*i
+			tile := g.grid[y][x]
+			if tile == 1 {
+				break
+			}
+			explosion := Explosion{
+				x:        x,
+				y:        y,
+				timeLeft: 0.5,
+			}
+			g.explosions = append(g.explosions, &explosion)
+			if tile == 2 {
+				g.grid[y][x] = 0
+				break
+			}
+		}
+	}
+}
+
+func (g *Game) placeBomb(player *Player) {
+	bx := int(math.Round(player.x))
+	by := int(math.Round(player.y))
+
+	placed := 0
+	occupied := false
+	for _, b := range g.bombs {
+		if b.ownerId == player.id {
+			placed++
+		}
+		if b.x == bx && b.y == by {
+			occupied = true
+		}
+	}
+
+	if (placed < player.maxBombs) && !occupied {
+		bomb := &Bomb{
+			x:          bx,
+			y:          by,
+			ownerId:    player.id,
+			fuse:       3,
+			flameRange: player.flameRange,
+		}
+		g.bombs = append(g.bombs, bomb)
+	}
+}

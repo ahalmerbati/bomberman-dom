@@ -82,12 +82,26 @@ func (g *Game) Tick(dt float64) []model.Event {
 		}
 	}
 
+	flames := []*Explosion{}
+	for _, e := range g.explosions {
+		e.timeLeft = e.timeLeft - dt
+		if e.timeLeft > 0 {
+			flames = append(flames, e)
+		}
+	}
+	g.explosions = flames
+
+	remaining := []*Bomb{}
 	for _, b := range g.bombs {
 		b.fuse = b.fuse - dt
 		if b.fuse <= 0 {
-			// TODO: explode bomb
+			g.explode(b)
+		} else {
+			remaining = append(remaining, b)
 		}
 	}
+	g.bombs = remaining
+
 	return nil
 }
 
