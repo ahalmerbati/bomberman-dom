@@ -1,5 +1,7 @@
 package game
 
+import "math"
+
 func (g *Game) findPlayer(id string) *Player {
 	for _, p := range g.players {
 		if p.id == id {
@@ -19,4 +21,30 @@ func (g *Game) canMoveTo(x, y float64) bool {
 	}
 
 	return true
+}
+
+func (g *Game) placeBomb(player *Player) {
+	bx := int(math.Round(player.x))
+	by := int(math.Round(player.y))
+
+	placed := 0
+	occupied := false
+	for _, b := range g.bombs {
+		if b.ownerId == player.id {
+			placed++
+		}
+		if b.x == bx && b.y == by {
+			occupied = true
+		}
+	}
+
+	if (placed < player.maxBombs) && !occupied {
+		bomb := &Bomb{
+			x:       bx,
+			y:       by,
+			ownerId: player.id,
+			fuse:    3,
+		}
+		g.bombs = append(g.bombs, bomb)
+	}
 }

@@ -64,6 +64,7 @@ func (g *Game) HandleInput(playerID, action string) {
 		case "stop":
 			player.dirX, player.dirY = 0, 0
 		case "bomb":
+			g.placeBomb(player)
 		}
 	}
 }
