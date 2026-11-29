@@ -80,7 +80,13 @@ func (g *Game) Tick(dt float64) []model.Event {
 		if g.canMoveTo(nextX, nextY) {
 			p.y, p.x = nextY, nextX
 		}
+	}
 
+	for _, b := range g.bombs {
+		b.fuse = b.fuse - dt
+		if b.fuse <= 0 {
+			// TODO: explode bomb
+		}
 	}
 	return nil
 }
