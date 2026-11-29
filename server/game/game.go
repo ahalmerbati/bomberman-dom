@@ -1,61 +1,8 @@
 package game
 
 import (
-	"math/rand/v2"
-
 	"bomberman-dom/model"
 )
-
-// ---------- Settings ----------
-
-const cols, rows = 15, 13
-const blockChance = 0.7
-
-// Spawn corners as (x, y), in join order.
-var spawns = [4][2]float64{{1, 1}, {13, 1}, {1, 11}, {13, 11}}
-
-// ---------- Types ----------
-
-type Game struct {
-	grid       [][]int
-	players    []*Player
-	bombs      []*Bomb
-	explosions []*Explosion
-}
-
-type Player struct {
-	// who
-	id       string
-	nickname string
-
-	// position and movement
-	x, y           float64
-	dirX, dirY     float64
-	spawnX, spawnY float64
-
-	// health
-	lives      int
-	alive      bool
-	invincible float64 // seconds left
-
-	// stats (power-ups change these)
-	maxBombs   int
-	flameRange int
-	speed      float64
-}
-
-type Bomb struct {
-	x, y    int
-	ownerId string
-	fuse    float64 // seconds left
-}
-
-type Explosion struct {
-	x, y     int
-	timeLeft float64 // seconds left
-}
-
-// ---------- Setup ----------
 
 func New(infos []model.PlayerInfo) *Game {
 	game := &Game{
@@ -82,7 +29,6 @@ func New(infos []model.PlayerInfo) *Game {
 	return game
 }
 
-// ---------- Methods the hub calls ----------
 func (g *Game) Map() [][]int {
 	return g.grid
 }
@@ -104,14 +50,37 @@ func (g *Game) Players() []model.StartPlayer {
 }
 
 func (g *Game) HandleInput(playerID, action string) {
-
+	player := g.findPlayer(playerID)
+	if player != nil && player.alive {
+		switch action {
+		case "up":
+			player.dirX, player.dirY = 0, -1
+		case "down":
+			player.dirX, player.dirY = 0, 1
+		case "left":
+			player.dirX, player.dirY = -1, 0
+		case "right":
+			player.dirX, player.dirY = 1, 0
+		case "stop":
+			player.dirX, player.dirY = 0, 0
+		case "bomb":
+		}
+	}
 }
 
 func (g *Game) Tick(dt float64) []model.Event {
-	return nil
-}
+	for _, p := range g.players {
+		if !p.alive {
+			continue
+		}
+		nextY := p.y + (p.dirY * p.speed * dt)
+		nextX := p.x + (p.dirX * p.speed * dt)
 
-func (g *Game) State() any {
+		if g.canMoveTo(nextX, nextY) {
+			p.y, p.x = nextY, nextX
+		}
+
+	}
 	return nil
 }
 
@@ -121,47 +90,4 @@ func (g *Game) RemovePlayer(playerID string) {
 
 func (g *Game) Result() (over bool, winnerID string) {
 	return
-}
-
-// ---------- Map ----------
-
-func generateMap() [][]int {
-	grid := make([][]int, rows)
-
-	for y := range grid {
-		grid[y] = make([]int, cols)
-		for x := range grid[y] {
-			border := x == 0 || x == cols-1 || y == 0 || y == rows-1
-			pillar := x%2 == 0 && y%2 == 0
-
-			switch {
-			case border || pillar:
-				grid[y][x] = 1 // wall
-			case isSafeTile(x, y):
-				// spawn area, leave it empty
-			case rand.Float64() < blockChance:
-				grid[y][x] = 2 // block
-			}
-		}
-	}
-
-	return grid
-}
-
-// isSafeTile reports whether (x, y) is a spawn tile or right next to one.
-func isSafeTile(x, y int) bool {
-	for _, s := range spawns {
-		dx := x - int(s[0])
-		dy := y - int(s[1])
-		if dx < 0 {
-			dx = -dx
-		}
-		if dy < 0 {
-			dy = -dy
-		}
-		if dx+dy <= 1 {
-			return true
-		}
-	}
-	return false
 }
