@@ -1,5 +1,7 @@
 package game
 
+import "bomberman-dom/model"
+
 // ---------- Settings ----------
 const cols, rows = 15, 13
 const blockChance = 0.7
@@ -16,6 +18,7 @@ type Game struct {
 	players    []*Player
 	bombs      []*Bomb
 	explosions []*Explosion
+	events     []model.Event
 }
 
 type Player struct {

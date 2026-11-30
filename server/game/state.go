@@ -29,6 +29,12 @@ type stateMsg struct {
 	Explosions []explosionState `json:"explosions"`
 }
 
+type mapUpdate struct {
+	X    int `json:"x"`
+	Y    int `json:"y"`
+	Tile int `json:"tile"`
+}
+
 func (g *Game) State() any {
 	msg := stateMsg{
 		Players:    []playerState{},

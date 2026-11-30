@@ -1,6 +1,9 @@
 package game
 
-import "math"
+import (
+	"bomberman-dom/model"
+	"math"
+)
 
 func (g *Game) explode(b *Bomb) {
 	g.explosions = append(g.explosions, &Explosion{
@@ -25,6 +28,14 @@ func (g *Game) explode(b *Bomb) {
 			g.explosions = append(g.explosions, &explosion)
 			if tile == 2 {
 				g.grid[y][x] = 0
+				g.events = append(g.events, model.Event{
+					Type: "map_update",
+					Data: mapUpdate{
+						X:    x,
+						Y:    y,
+						Tile: 0,
+					},
+				})
 				break
 			}
 		}

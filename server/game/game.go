@@ -70,6 +70,7 @@ func (g *Game) HandleInput(playerID, action string) {
 }
 
 func (g *Game) Tick(dt float64) []model.Event {
+	g.events = nil
 	for _, p := range g.players {
 		if !p.alive {
 			continue
@@ -102,7 +103,7 @@ func (g *Game) Tick(dt float64) []model.Event {
 	}
 	g.bombs = remaining
 
-	return nil
+	return g.events
 }
 
 func (g *Game) RemovePlayer(playerID string) {
