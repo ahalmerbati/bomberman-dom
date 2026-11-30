@@ -40,6 +40,7 @@ func (h *Hub) broadcastStateLocked(data any) {
 	if err != nil {
 		return
 	}
+	h.metrics.stateBytes = len(payload)
 	for _, p := range h.players {
 		h.enqueue(p.client, payload, true)
 	}
@@ -55,7 +56,7 @@ func (h *Hub) broadcastLobbyLocked() {
 
 func (h *Hub) enqueue(c *client, payload []byte, droppable bool) {
 	if _, open := h.clients[c]; !open {
-		return 
+		return
 	}
 	if droppable && len(c.send) > cap(c.send)/2 {
 		return

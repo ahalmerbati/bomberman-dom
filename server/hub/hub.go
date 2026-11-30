@@ -33,6 +33,7 @@ type Config struct {
 	TickRate       int           // game ticks (and state messages) per second
 	MaxConns       int           // total open sockets, joined or not
 	AllowedOrigins []string      // extra allowed Origin headers (dev servers)
+	SlowTick       time.Duration // log a warning when one game tick takes longer than this
 }
 
 func DefaultConfig() Config {
@@ -43,6 +44,7 @@ func DefaultConfig() Config {
 		JoinTimeout:   60 * time.Second,
 		TickRate:      30,
 		MaxConns:      32,
+		SlowTick:      10 * time.Millisecond,
 	}
 }
 
@@ -81,6 +83,7 @@ type Hub struct {
 	resetAt   time.Time
 	nextID    uint64
 	seq       uint64 // state message counter
+	metrics   metrics
 
 	done      chan struct{}
 	closeOnce sync.Once

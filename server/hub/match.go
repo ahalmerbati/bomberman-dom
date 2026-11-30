@@ -79,22 +79,31 @@ func (h *Hub) beginGameLocked() {
 	for _, p := range h.players {
 		infos = append(infos, p.PlayerInfo)
 	}
-	h.game = h.factory(infos)
-	if h.game == nil {
-		log.Print("cannot start game: factory returned nil")
+
+	var start GameStartMsg
+	ok := h.guard("start", func() {
+		h.game = h.factory(infos)
+		if h.game == nil {
+			return
+		}
+		start = GameStartMsg{
+			TickRate: h.cfg.TickRate,
+			TileSize: TileSize,
+			Map:      h.game.Map(),
+			Players:  h.game.Players(),
+		}
+	})
+	if !ok || h.game == nil {
+		log.Print("cannot start game: engine failed to start")
+		h.game = nil
 		h.cancelTimerLocked()
 		return
 	}
 	h.phase = PhaseGame
 	h.endsAt = time.Time{}
 	h.seq = 0
+	h.metrics = metrics{}
 
-	start := GameStartMsg{
-		TickRate: h.cfg.TickRate,
-		TileSize: TileSize,
-		Map:      h.game.Map(),
-		Players:  h.game.Players(),
-	}
 	for _, p := range h.players {
 		start.PlayerID = p.ID
 		h.sendLocked(p.client, MsgGameStart, start)
@@ -102,12 +111,24 @@ func (h *Hub) beginGameLocked() {
 }
 
 func (h *Hub) tickGameLocked(dt float64) {
-	for _, ev := range h.game.Tick(dt) {
+	began := time.Now()
+
+	var events []model.Event
+	var snapshot any
+	if !h.guard("Tick/State", func() {
+		events = h.game.Tick(dt)
+		snapshot = h.game.State()
+	}) {
+		h.abortGameLocked()
+		return
+	}
+	for _, ev := range events {
 		if ev.Type != "" {
 			h.broadcastLocked(ev.Type, ev.Data)
 		}
 	}
-	h.broadcastStateLocked(h.game.State())
+	h.broadcastStateLocked(snapshot)
+	h.recordTickLocked(time.Since(began))
 	h.finishIfOverLocked()
 }
 
@@ -115,7 +136,12 @@ func (h *Hub) finishIfOverLocked() {
 	if h.game == nil || h.phase != PhaseGame {
 		return
 	}
-	over, winnerID := h.game.Result()
+	var over bool
+	var winnerID string
+	if !h.guard("Result", func() { over, winnerID = h.game.Result() }) {
+		h.abortGameLocked()
+		return
+	}
 	if !over {
 		return
 	}
