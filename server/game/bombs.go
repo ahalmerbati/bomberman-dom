@@ -26,6 +26,7 @@ func (g *Game) explode(b *Bomb) {
 				timeLeft: 0.5,
 			}
 			g.explosions = append(g.explosions, &explosion)
+			g.triggerBombAt(x, y)
 			if tile == 2 {
 				g.grid[y][x] = 0
 				g.events = append(g.events, model.Event{
@@ -66,5 +67,13 @@ func (g *Game) placeBomb(player *Player) {
 			flameRange: player.flameRange,
 		}
 		g.bombs = append(g.bombs, bomb)
+	}
+}
+
+func (g *Game) triggerBombAt(x, y int) {
+	for _, b := range g.bombs {
+		if b.x == x && b.y == y {
+			b.fuse = 0
+		}
 	}
 }
