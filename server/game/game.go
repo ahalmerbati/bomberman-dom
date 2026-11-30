@@ -103,6 +103,19 @@ func (g *Game) Tick(dt float64) []model.Event {
 	}
 	g.bombs = remaining
 
+	for _, p := range g.players {
+		if !p.alive {
+			continue
+		}
+		if p.invincible > 0 {
+			p.invincible -= dt
+			continue
+		}
+		if g.inFlame(p) {
+			g.hitPlayer(p)
+		}
+	}
+
 	return g.events
 }
 
