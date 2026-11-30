@@ -137,7 +137,10 @@ func (h *Hub) input(c *client, action string) {
 	h.mu.Lock()
 	defer h.mu.Unlock()
 	if c.player != nil && h.phase == PhaseGame && h.game != nil {
-		h.game.HandleInput(c.player.ID, action)
+		id := c.player.ID
+		if !h.guard("HandleInput", func() { h.game.HandleInput(id, action) }) {
+			h.abortGameLocked()
+		}
 	}
 }
 
@@ -165,8 +168,9 @@ func (h *Hub) disconnect(c *client) {
 
 	switch h.phase {
 	case PhaseGame:
-		if h.game != nil {
-			h.game.RemovePlayer(p.ID) // disconnect counts as dead
+		if h.game != nil && !h.guard("RemovePlayer", func() { h.game.RemovePlayer(p.ID) }) { // disconnect counts as dead
+			h.abortGameLocked()
+			return
 		}
 		if len(h.players) == 0 {
 			h.resetLocked() // nobody left to play or watch

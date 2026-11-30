@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"log"
 	"net/http"
 	"os"
@@ -15,6 +16,10 @@ import (
 	"bomberman-dom/model"
 )
 
+// Compile-time check: if the game stops matching the hub contract, the build
+// fails here instead of at runtime.
+var _ hub.Engine = (*game.Game)(nil)
+
 func envOr(key, fallback string) string {
 	if v := os.Getenv(key); v != "" {
 		return v
@@ -24,7 +29,7 @@ func envOr(key, fallback string) string {
 
 func main() {
 	cfg := hub.DefaultConfig()
-	if origins := os.Getenv("ALLOWED_ORIGINS"); origins != "" { 
+	if origins := os.Getenv("ALLOWED_ORIGINS"); origins != "" {
 		cfg.AllowedOrigins = strings.Split(origins, ",")
 	}
 
@@ -36,6 +41,10 @@ func main() {
 	mux.Handle("/ws", room)
 	mux.HandleFunc("/healthz", func(w http.ResponseWriter, _ *http.Request) {
 		_, _ = w.Write([]byte("ok"))
+	})
+	mux.HandleFunc("/debug/stats", func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(room.Stats())
 	})
 	clientDir := envOr("CLIENT_DIR", "../client")
 	mux.Handle("/", http.FileServer(http.Dir(clientDir)))
