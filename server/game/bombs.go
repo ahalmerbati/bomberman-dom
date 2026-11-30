@@ -70,10 +70,28 @@ func (g *Game) placeBomb(player *Player) {
 	}
 }
 
+func (g *Game) bombBlocks(p *Player, nextX, nextY float64) bool {
+	for _, b := range g.bombs {
+		if touches(nextX, nextY, b.x, b.y) && !(touches(p.x, p.y, b.x, b.y)) {
+			return true
+		}
+	}
+	return false
+}
+
 func (g *Game) triggerBombAt(x, y int) {
 	for _, b := range g.bombs {
 		if b.x == x && b.y == y {
 			b.fuse = 0
 		}
 	}
+}
+
+func (g *Game) bombAt(x, y int) bool {
+	for _, b := range g.bombs {
+		if b.x == x && b.y == y {
+			return true
+		}
+	}
+	return false
 }

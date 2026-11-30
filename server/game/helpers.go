@@ -20,3 +20,12 @@ func (g *Game) canMoveTo(x, y float64) bool {
 
 	return true
 }
+
+func touches(x, y float64, tx, ty int) bool {
+	left := int(x)
+	right := int(x + 1 - 0.001)
+	top := int(y)
+	bottom := int(y + 1 - 0.001)
+
+	return (left <= tx && tx <= right) && (top <= ty && ty <= bottom)
+}
