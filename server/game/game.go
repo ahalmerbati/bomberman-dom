@@ -120,9 +120,28 @@ func (g *Game) Tick(dt float64) []model.Event {
 }
 
 func (g *Game) RemovePlayer(playerID string) {
-
+	player := g.findPlayer(playerID)
+	if player != nil {
+		player.alive = false
+	}
 }
 
 func (g *Game) Result() (over bool, winnerID string) {
+	counter := 0
+	id := ""
+
+	for _, p := range g.players {
+		if p.alive {
+			counter++
+			id = p.id
+		}
+	}
+
+	switch counter {
+	case 1:
+		return true, id
+	case 0:
+		return true, ""
+	}
 	return
 }
