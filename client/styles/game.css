@@ -1,0 +1,194 @@
+/* Three columns: players panel | board | chat */
+.game-screen {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 20px;
+  padding: 20px;
+}
+
+.game-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.status {
+  font-size: 22px;
+  letter-spacing: 1px;
+}
+
+.status.winner {
+  color: #ffd23f;
+}
+
+/* Chat on the game screen: same height as the board column */
+.game-screen .chat {
+  width: 280px;
+  height: 672px;
+}
+
+/* Small screens: let the columns wrap instead of squashing */
+@media (max-width: 1320px) {
+  .game-screen {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+}
+
+/* Board: tiles grid at the bottom, other layers stacked on top */
+.board {
+  position: relative;
+  border: 4px solid #2a2d38;
+  border-radius: 6px;
+}
+
+.tiles {
+  display: grid;
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Every sprite fills its 48x48 box */
+.tile,
+.bomb,
+.flame,
+.player {
+  width: 48px;
+  height: 48px;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+
+/* Tiles */
+.tile.empty {
+  background-image: url("../assets/floor.svg");
+}
+
+.tile.wall {
+  background-image: url("../assets/wall.svg");
+}
+
+.tile.block {
+  background-image: url("../assets/block.svg");
+}
+
+.tile.power-bomb {
+  background-image: url("../assets/power-bomb.svg");
+}
+
+.tile.power-flame {
+  background-image: url("../assets/power-flame.svg");
+}
+
+.tile.power-speed {
+  background-image: url("../assets/power-speed.svg");
+}
+
+/* Things on the board: all start at the top-left and get moved with transform */
+.bomb,
+.flame,
+.player {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.bomb {
+  background-image: url("../assets/bomb.svg");
+  /* squash from the bottom so the bomb stays on the ground instead of floating */
+  transform-origin: 50% 88%;
+  animation: pulse 0.45s ease-in-out infinite alternate;
+}
+
+.flame {
+  background-image: url("../assets/flame.svg");
+  animation: flicker 0.15s steps(1) infinite;
+}
+
+.player {
+  will-change: transform;
+  display: flex;
+  justify-content: center;
+}
+
+.player.color-0 {
+  background-image: url("../assets/player-0.svg");
+}
+
+.player.color-1 {
+  background-image: url("../assets/player-1.svg");
+}
+
+.player.color-2 {
+  background-image: url("../assets/player-2.svg");
+}
+
+.player.color-3 {
+  background-image: url("../assets/player-3.svg");
+}
+
+.player .name {
+  position: absolute;
+  top: -16px;
+  font-size: 11px;
+  font-weight: bold;
+  white-space: nowrap;
+  text-shadow: 0 1px 2px #000;
+}
+
+.player.me .name {
+  color: #ffd23f;
+}
+
+.player.dead {
+  display: none;
+}
+
+.player.invincible {
+  animation: blink 0.2s steps(1) infinite;
+}
+
+/* Player colors (used by the HUD cards too) */
+.color-0 {
+  --color: #f0f0f0;
+}
+
+.color-1 {
+  --color: #ff5c5c;
+}
+
+.color-2 {
+  --color: #5c9dff;
+}
+
+.color-3 {
+  --color: #ffd65c;
+}
+
+/* Animations: only scale and opacity, which are cheap for the browser */
+/* A small squash and stretch: a bit wider and shorter, then a bit narrower and taller */
+@keyframes pulse {
+  from {
+    scale: 1.03 0.97;
+  }
+  to {
+    scale: 0.98 1.02;
+  }
+}
+
+@keyframes flicker {
+  50% {
+    opacity: 0.75;
+  }
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0.2;
+  }
+}

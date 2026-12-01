@@ -1,7 +1,7 @@
 import { mount, setState, getState } from "../framework/index.js";
 import { connect, on } from "./socket.js";
 import { view } from "./views/index.js";
-
+import { listenForGame } from "./game/messages.js";
 
 const JOIN_ERRORS = {
   nickname_taken: "That nickname is already taken.",
@@ -22,6 +22,12 @@ mount(
     timer: null,
     messages: [],
     chatError: "",
+    map: [],
+    gamePlayers: [],
+    playerFlags: {},
+    bombs: [],
+    explosions: [],
+    winner: null,
   },
   view,
 );
@@ -55,14 +61,8 @@ on("chat_error", (data) => {
   setState({ chatError: `Message not sent: ${data.reason}` });
 });
 
-on("game_start", () => {
-  setState({ screen: "game" });
-});
 
-on("state", () => {});
-on("map_update", () => {});
-on("life_lost", () => {});
-on("game_over", () => {});
+listenForGame();
 
 
 connect({
