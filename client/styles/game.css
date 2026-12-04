@@ -28,12 +28,33 @@
   height: 672px;
 }
 
-/* Small screens: let the columns wrap instead of squashing */
-@media (max-width: 1320px) {
+/* Smaller screens: shrink everything so the whole map always fits */
+@media (max-width: 1330px), (max-height: 720px) {
   .game-screen {
-    flex-wrap: wrap;
-    justify-content: center;
+    zoom: 0.85;
   }
+}
+
+@media (max-width: 1130px), (max-height: 615px) {
+  .game-screen {
+    zoom: 0.7;
+  }
+}
+
+.game-over {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  background: rgba(0, 0, 0, 0.75);
+}
+
+.game-over h2 {
+  color: #ffd23f;
+  font-size: 48px;
 }
 
 /* Board: tiles grid at the bottom, other layers stacked on top */
@@ -107,7 +128,6 @@
 
 .flame {
   background-image: url("../assets/flame.svg");
-  animation: flicker 0.15s steps(1) infinite;
 }
 
 .player {

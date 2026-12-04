@@ -2,6 +2,8 @@ import { mount, setState, getState } from "../framework/index.js";
 import { connect, on } from "./socket.js";
 import { view } from "./views/index.js";
 import { listenForGame } from "./game/messages.js";
+import { stopInput } from "./game/input.js";
+import { stopLoop } from "./game/loop.js";
 
 const JOIN_ERRORS = {
   nickname_taken: "That nickname is already taken.",
@@ -65,12 +67,24 @@ on("chat_error", (data) => {
 listenForGame();
 
 
-connect({
-  onOpen: () => setState({ connected: true }),
-  onClose: () =>
-    setState({
-      connected: false,
-      screen: "nickname",
-      error: "Lost connection to the server. Refresh the page.",
-    }),
-});
+function start() {
+  connect({
+    onOpen: () => setState({ connected: true }),
+    onClose: () => {
+      stopInput();
+      stopLoop();
+      const wasPlaying = getState().screen !== "nickname";
+      setState({
+        connected: false,
+        screen: "nickname",
+        error: wasPlaying ? "Lost connection to the server." : "",
+        players: [],
+        timer: null,
+        messages: [],
+      });
+      setTimeout(start, 1000);
+    },
+  });
+}
+
+start();

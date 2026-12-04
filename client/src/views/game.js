@@ -42,6 +42,19 @@ function boardView(state) {
         children: state.gamePlayers.map((p, i) => playerView(p, i, state)),
       },
       { tag: "div", attrs: { class: "layer" }, children: state.bombs.map(bombView) },
+      state.winner ? gameOverView(state) : null,
+    ],
+  };
+}
+
+function gameOverView(state) {
+  const iWon = state.winner === state.nickname;
+  return {
+    tag: "div",
+    attrs: { class: "game-over" },
+    children: [
+      { tag: "h2", children: [iWon ? "You win!" : `${state.winner} wins!`] },
+      { tag: "p", children: ["Back to the start in a few seconds..."] },
     ],
   };
 }

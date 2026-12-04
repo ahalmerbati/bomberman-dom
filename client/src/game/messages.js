@@ -3,7 +3,7 @@
 import { setState, getState } from "../../framework/index.js";
 import { on } from "../socket.js";
 import { setTargets, startLoop, stopLoop } from "./loop.js";
-import { startInput, stopInput } from "./input.js";
+import { startInput, stopInput, resendDirection } from "./input.js";
 
 let lastVisible = "";
 
@@ -54,12 +54,14 @@ export function listenForGame() {
     setState({ map });
   });
 
-  // Lives also arrive in every "state", so nothing to do here yet (HUD is Thursday).
-  on("life_lost", () => {});
+  // Lives are drawn from "state". Here we only keep moving if a key is still held.
+  on("life_lost", (data) => {
+    if (data.id === getState().playerId) resendDirection();
+  });
 
   on("game_over", (data) => {
     stopInput();
-    setState({ winner: data.winnerNickname || "Nobody (draw)" });
+    setState({ winner: data.winnerNickname || "Nobody" });
 
     // The server resets the room after 5s, so go back to the nickname screen.
     setTimeout(() => {

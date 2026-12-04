@@ -48,6 +48,11 @@ function onBlur() {
   send("input", { action: "stop" });
 }
 
+// After a respawn the server stops us, even if a key is still held.
+export function resendDirection() {
+  if (held.length > 0) send("input", { action: held[held.length - 1] });
+}
+
 export function startInput() {
   window.addEventListener("keydown", onKeyDown);
   window.addEventListener("keyup", onKeyUp);

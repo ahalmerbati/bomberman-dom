@@ -1,6 +1,6 @@
 // Things the user does (button clicks, Enter key).
 
-import { setState } from "../framework/index.js";
+import { setState, getState } from "../framework/index.js";
 import { send } from "./socket.js";
 
 export function joinGame() {
@@ -22,6 +22,7 @@ export function joinGame() {
 
 export function sendChat() {
   const input = document.getElementById("chat-input");
+  if (getState().screen === "game") input.blur();
   const text = input.value.trim();
   if (text === "") return;
 
