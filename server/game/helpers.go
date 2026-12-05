@@ -14,7 +14,7 @@ func (g *Game) canMoveTo(x, y float64) bool {
 	right := int(x + 1 - 0.001)
 	top := int(y)
 	bottom := int(y + 1 - 0.001)
-	if g.grid[top][left] != 0 || g.grid[top][right] != 0 || g.grid[bottom][right] != 0 || g.grid[bottom][left] != 0 {
+	if isSolid(g.grid[top][left]) || isSolid(g.grid[top][right]) || isSolid(g.grid[bottom][right]) || isSolid(g.grid[bottom][left]) {
 		return false
 	}
 
@@ -28,4 +28,8 @@ func touches(x, y float64, tx, ty int) bool {
 	bottom := int(y + 1 - 0.001)
 
 	return (left <= tx && tx <= right) && (top <= ty && ty <= bottom)
+}
+
+func isSolid(tile int) bool {
+	return tile == 1 || tile == 2
 }

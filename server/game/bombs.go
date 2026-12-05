@@ -3,6 +3,7 @@ package game
 import (
 	"bomberman-dom/model"
 	"math"
+	"math/rand/v2"
 )
 
 func (g *Game) explode(b *Bomb) {
@@ -28,13 +29,17 @@ func (g *Game) explode(b *Bomb) {
 			g.explosions = append(g.explosions, &explosion)
 			g.triggerBombAt(x, y)
 			if tile == 2 {
-				g.grid[y][x] = 0
+				newTile := 0
+				if rand.Float64() < powerUpChance {
+					newTile = rand.IntN(3) + 3
+				}
+				g.grid[y][x] = newTile
 				g.events = append(g.events, model.Event{
 					Type: "map_update",
 					Data: mapUpdate{
 						X:    x,
 						Y:    y,
-						Tile: 0,
+						Tile: newTile,
 					},
 				})
 				break

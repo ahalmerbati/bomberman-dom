@@ -81,6 +81,7 @@ func (g *Game) Tick(dt float64) []model.Event {
 		if g.canMoveTo(nextX, nextY) && !g.bombBlocks(p, nextX, nextY) {
 			p.y, p.x = nextY, nextX
 		}
+		g.pickUp(p)
 	}
 
 	flames := []*Explosion{}

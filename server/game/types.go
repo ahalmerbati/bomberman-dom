@@ -5,6 +5,7 @@ import "bomberman-dom/model"
 // ---------- Settings ----------
 const cols, rows = 15, 13
 const blockChance = 0.7
+const powerUpChance = 0.3
 
 // Spawn corners as (x, y), in join order.
 var spawns = [4][2]float64{{1, 1}, {13, 1}, {1, 11}, {13, 11}}
