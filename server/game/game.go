@@ -2,6 +2,7 @@ package game
 
 import (
 	"bomberman-dom/model"
+	"math"
 )
 
 func New(infos []model.PlayerInfo) *Game {
@@ -75,6 +76,13 @@ func (g *Game) Tick(dt float64) []model.Event {
 		if !p.alive {
 			continue
 		}
+		if p.dirX != 0 {
+			p.y = approach(p.y, math.Round(p.y), p.speed*dt)
+		}
+		if p.dirY != 0 {
+			p.x = approach(p.x, math.Round(p.x), p.speed*dt)
+		}
+		
 		nextY := p.y + (p.dirY * p.speed * dt)
 		nextX := p.x + (p.dirX * p.speed * dt)
 

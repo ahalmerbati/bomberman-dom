@@ -1,5 +1,7 @@
 package game
 
+import "math"
+
 func (g *Game) findPlayer(id string) *Player {
 	for _, p := range g.players {
 		if p.id == id {
@@ -32,4 +34,16 @@ func touches(x, y float64, tx, ty int) bool {
 
 func isSolid(tile int) bool {
 	return tile == 1 || tile == 2
+}
+
+func approach(current, target, step float64) float64 {
+	if step > math.Abs(target-current) {
+		return target
+	}
+
+	if target > current {
+		return current + step
+	}
+
+	return current - step
 }
