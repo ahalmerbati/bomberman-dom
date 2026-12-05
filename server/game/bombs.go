@@ -28,6 +28,18 @@ func (g *Game) explode(b *Bomb) {
 			}
 			g.explosions = append(g.explosions, &explosion)
 			g.triggerBombAt(x, y)
+
+			if tile >= 3 && tile <= 5 {
+				g.grid[y][x] = 0
+				g.events = append(g.events, model.Event{
+					Type: "map_update",
+					Data: mapUpdate{
+						X:    x,
+						Y:    y,
+						Tile: 0,
+					},
+				})
+			}
 			if tile == 2 {
 				newTile := 0
 				if rand.Float64() < powerUpChance {
