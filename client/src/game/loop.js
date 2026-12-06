@@ -5,6 +5,7 @@
 // Performance rules followed here:
 // - one requestAnimationFrame loop, no setInterval
 // - per frame we only change "transform" (compositor only: no layout, no paint)
+//   and, a few times a second, the sprite frame (repaints just that 48px player)
 // - we only write when a player actually moved
 // - we never read layout inside the loop (board size comes from a ResizeObserver)
 
@@ -88,6 +89,39 @@ export function setTargets(players) {
   }
 }
 
+// ---------- Sprite frames ----------
+// Each player sheet (assets/player-N.svg) is a 4x4 grid of 48px frames:
+// columns are stand, walk 1, walk 2, drop bomb; rows are down, up, left, right.
+// We show a frame by moving the sheet behind the player's box (background-position).
+
+const ROWS = { down: 0, up: 1, left: 2, right: 3 };
+const WALK = [1, 0, 2, 0]; // walk 1, stand, walk 2, stand, then again
+const STEP_MS = 120; // how long each walking frame stays on screen
+const DROP_MS = 250; // how long the "drop bomb" frame stays on screen
+
+const facing = {}; // which way each player looks: { p1: "down" }
+const dropUntil = {}; // until when each player shows the "drop bomb" frame
+const writtenFrame = {}; // last background-position we wrote, to skip repeats
+
+// Called by messages.js when a new bomb appears.
+export function showDrop(id) {
+  dropUntil[id] = performance.now() + DROP_MS;
+}
+
+function spriteFrame(id, dx, dy, walking, now) {
+  if (walking) {
+    if (Math.abs(dx) > Math.abs(dy)) facing[id] = dx > 0 ? "right" : "left";
+    else facing[id] = dy > 0 ? "down" : "up";
+  }
+  const row = ROWS[facing[id] || "down"];
+
+  let col = 0; // standing still
+  if (now < (dropUntil[id] || 0)) col = 3;
+  else if (walking) col = WALK[Math.floor(now / STEP_MS) % WALK.length];
+
+  return `${-col * TILE}px ${-row * TILE}px`;
+}
+
 function frame(now) {
   if (!running) return;
   if (showFps) measure(now);
@@ -100,7 +134,9 @@ function frame(now) {
     // Otherwise slide 40% of the way.
     const dx = target.x - pos.x;
     const dy = target.y - pos.y;
-    if (Math.abs(dx) > 1 || Math.abs(dy) > 1 || (Math.abs(dx) < 0.001 && Math.abs(dy) < 0.001)) {
+    const jump = Math.abs(dx) > 1 || Math.abs(dy) > 1;
+    const arrived = Math.abs(dx) < 0.001 && Math.abs(dy) < 0.001;
+    if (jump || arrived) {
       pos.x = target.x;
       pos.y = target.y;
     } else {
@@ -109,12 +145,18 @@ function frame(now) {
     }
 
     const transform = `translate(${pos.x * TILE}px, ${pos.y * TILE}px)`;
-    if (written[id] === transform) continue; // didn't move: no style write at all
+    const sprite = spriteFrame(id, dx, dy, !jump && !arrived, now);
+    if (written[id] === transform && writtenFrame[id] === sprite) continue; // nothing changed: no style write
 
     const el = document.getElementById(`player-${id}`);
-    if (el) {
+    if (!el) continue;
+    if (written[id] !== transform) {
       el.style.transform = transform;
       written[id] = transform;
+    }
+    if (writtenFrame[id] !== sprite) {
+      el.style.backgroundPosition = sprite;
+      writtenFrame[id] = sprite;
     }
   }
 
@@ -133,6 +175,9 @@ export function stopLoop() {
     delete targets[id];
     delete shown[id];
     delete written[id];
+    delete writtenFrame[id];
+    delete facing[id];
+    delete dropUntil[id];
   }
   if (observer && observedWrap) observer.unobserve(observedWrap);
   observedWrap = null;

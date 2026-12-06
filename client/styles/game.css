@@ -2,33 +2,43 @@
    Wide screens:   players panel | board | chat
    Tablets:        board | (players panel above chat)
    Phones:         board, then players, then chat, stacked
-   The board always scales to fit (see fitBoard in loop.js). */
+   The board always scales to fit (see fitBoard in loop.js).
+
+   The board decides the height of the screen. The side panel and the chat
+   use "height: 0; min-height: 100%": they add nothing to the row's height,
+   then stretch to fill it, so all three columns end at the same line. */
 .game-screen {
   /* Height left for the board: screen minus padding and the status line */
   --board-max-h: calc(100dvh - 32px - 48px);
+  /* Widest the board can be at that height. --board-w / --board-h are set
+     by game.js (the board's real size in px, without the unit). */
+  --board-max-w: calc(var(--board-max-h) * var(--board-w) / var(--board-h));
 
   display: grid;
-  grid-template-columns: 240px minmax(0, 1fr) 300px;
+  grid-template-columns: 240px minmax(0, var(--board-max-w)) 300px;
   grid-template-areas: "side center chat";
-  align-items: stretch;
+  justify-content: center;
   gap: var(--space-4);
   width: 100%;
-  max-width: 1440px;
-  height: 100vh;
-  height: 100dvh;
   padding: var(--space-4);
 }
 
-.side-panel {
+.game-screen .side-panel {
   grid-area: side;
-  min-height: 0;
+  width: auto;
+  height: 0;
+  min-height: 100%;
   overflow-y: auto;
+}
+
+/* The opponents card grows so the controls card sits at the bottom */
+.game-screen .opponents {
+  flex: 1;
 }
 
 .game-center {
   grid-area: center;
   min-width: 0;
-  min-height: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -37,7 +47,8 @@
 
 .game-screen .chat {
   grid-area: chat;
-  min-height: 0;
+  height: 0;
+  min-height: 100%;
 }
 
 .status {
@@ -57,14 +68,20 @@
   font-size: 13px;
 }
 
-/* Tablets and small laptops */
+/* Tablets and small laptops: board on the left, players and chat on the right */
 @media (max-width: 1100px) {
   .game-screen {
-    grid-template-columns: minmax(0, 1fr) 280px;
-    grid-template-rows: minmax(0, auto) minmax(240px, 1fr);
+    --board-max-h: calc(100dvh - 32px - 48px - 30px); /* 30px for the key hint */
+    grid-template-columns: minmax(0, var(--board-max-w)) 280px;
+    grid-template-rows: auto minmax(200px, 1fr);
     grid-template-areas:
       "center side"
       "center chat";
+  }
+
+  .game-screen .side-panel {
+    height: auto;
+    min-height: 0;
   }
 
   .side-panel .controls {
@@ -91,7 +108,7 @@
 /* Phones: one column, the page scrolls */
 @media (max-width: 760px) {
   .game-screen {
-    --board-max-h: calc(100dvh - 24px - 48px);
+    --board-max-h: calc(100dvh - 24px - 48px - 30px);
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto;
     grid-template-areas:
@@ -99,24 +116,23 @@
       "side"
       "chat";
     gap: var(--space-3);
-    height: auto;
     padding: var(--space-3);
   }
 
-  .side-panel {
+  /* Your card and the opponents side by side, full width */
+  .game-screen .side-panel {
     flex-direction: row;
     flex-wrap: wrap;
-    align-items: flex-start;
-    align-content: flex-start;
     overflow: visible;
   }
 
-  .side-panel > .panel {
-    flex: 1 1 220px;
+  .game-screen .side-panel > .panel {
+    flex: 1 1 160px;
   }
 
   .game-screen .chat {
     height: 360px;
+    min-height: 0;
   }
 
   .status {
@@ -218,18 +234,23 @@
   left: 0;
 }
 
+/* Bomb sheet: 4 frames side by side (normal, squashed, normal, stretched).
+   Stepping the background through them is a tiny repaint, not a GPU layer. */
 .bomb {
-  background-image: url("../assets/bomb.svg");
-  /* squash from the bottom so the bomb stays on the ground instead of floating */
-  transform-origin: 50% 88%;
-  animation: pulse 0.45s ease-in-out infinite alternate;
+  background-image: url("../assets/bomb-pulse.svg");
+  background-size: 192px 48px;
+  animation: pulse 0.6s steps(4) infinite;
 }
 
 .flame {
   background-image: url("../assets/flame.svg");
 }
 
+/* Player sheet: 4x4 frames of 48px (see loop.js). loop.js picks the frame
+   with background-position. will-change gives each player its own GPU layer,
+   the only things on the board that move every frame. */
 .player {
+  background-size: 192px 192px;
   will-change: transform;
   display: flex;
   justify-content: center;
@@ -378,20 +399,10 @@
   --color: #ffd65c;
 }
 
-/* Animations: only scale and opacity, which are cheap for the browser */
-/* A small squash and stretch: a bit wider and shorter, then a bit narrower and taller */
+/* Bomb: slide the sheet one 48px frame at a time */
 @keyframes pulse {
-  from {
-    scale: 1.03 0.97;
-  }
   to {
-    scale: 0.98 1.02;
-  }
-}
-
-@keyframes flicker {
-  50% {
-    opacity: 0.75;
+    background-position: -192px 0;
   }
 }
 

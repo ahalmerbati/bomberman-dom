@@ -8,9 +8,15 @@ const BORDER = 4;
 // Three columns on wide screens: players panel | board | chat.
 // game.css rearranges them for tablets and phones.
 export function gameView(state) {
+  // The board's real size in px. game.css uses it to size the board column.
+  const rows = state.map.length;
+  const cols = rows > 0 ? state.map[0].length : 0;
+  const w = cols * TILE + BORDER * 2;
+  const h = rows * TILE + BORDER * 2;
+
   return {
     tag: "article",
-    attrs: { class: "screen game-screen" },
+    attrs: { class: "screen game-screen", style: `--board-w: ${w}; --board-h: ${h}` },
     children: [
       sidePanelView(state),
       {
@@ -36,20 +42,12 @@ export function gameView(state) {
 // .board-wrap by loop.js, so all the pixel maths in the game stays the same.
 // The board has 4 layers on top of each other. Each layer is its own div
 // so adding a bomb never shifts the players (the framework matches children by position).
-// Bombs are the top layer so you can see the bomb you just dropped under your feet.
+// Players are the top layer: they are the only things on their own GPU layer,
+// and anything drawn above them would need a GPU layer too.
 function boardView(state) {
-  const rows = state.map.length;
-  const cols = rows > 0 ? state.map[0].length : 0;
-  const w = cols * TILE + BORDER * 2;
-  const h = rows * TILE + BORDER * 2;
-
   return {
     tag: "div",
-    attrs: {
-      id: "board-wrap",
-      class: "board-wrap",
-      style: `--board-w: ${w}; --board-h: ${h}`,
-    },
+    attrs: { id: "board-wrap", class: "board-wrap" },
     children: [
       {
         tag: "div",
@@ -57,12 +55,12 @@ function boardView(state) {
         children: [
           tilesLayer(state.map),
           { tag: "div", attrs: { class: "layer" }, children: state.explosions.map(flameView) },
+          { tag: "div", attrs: { class: "layer" }, children: state.bombs.map(bombView) },
           {
             tag: "div",
             attrs: { class: "layer" },
             children: state.gamePlayers.map((p, i) => playerView(p, i, state)),
           },
-          { tag: "div", attrs: { class: "layer" }, children: state.bombs.map(bombView) },
           state.winner ? gameOverView(state) : null,
         ],
       },
@@ -124,8 +122,7 @@ function tilesLayer(map) {
   };
 }
 
-// Uses the "translate" property (not "transform") so the bomb's "scale"
-// animation squashes the bomb only, not its distance from the corner.
+// Puts a bomb or flame on its tile.
 function at(x, y) {
   return `translate: ${x * TILE}px ${y * TILE}px`;
 }

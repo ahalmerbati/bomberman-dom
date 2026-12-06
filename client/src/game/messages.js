@@ -2,15 +2,17 @@
 
 import { setState, getState } from "../../framework/index.js";
 import { on } from "../socket.js";
-import { setTargets, startLoop, stopLoop, fitBoard } from "./loop.js";
+import { setTargets, startLoop, stopLoop, fitBoard, showDrop } from "./loop.js";
 import { scrollChatToBottom } from "../chatScroll.js";
 import { startInput, stopInput, resendDirection } from "./input.js";
 
 let lastVisible = "";
+let lastBombs = new Set(); // "x,y" of the bombs in the last state
 
 export function listenForGame() {
   on("game_start", (data) => {
     lastVisible = "";
+    lastBombs = new Set();
     setState({
       screen: "game",
       map: data.map,
@@ -30,6 +32,15 @@ export function listenForGame() {
   on("state", (data) => {
     // Positions go straight to the loop, no redraw.
     setTargets(data.players);
+
+    // A bomb that wasn't there last time: its owner just dropped it.
+    const bombs = new Set();
+    for (const b of data.bombs) {
+      const key = `${b.x},${b.y}`;
+      if (!lastBombs.has(key)) showDrop(b.ownerId);
+      bombs.add(key);
+    }
+    lastBombs = bombs;
 
     // Bombs, flames and alive/invincible change a few times a second at most.
     // Only redraw when one of them actually changed.
