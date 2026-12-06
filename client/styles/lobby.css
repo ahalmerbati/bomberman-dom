@@ -1,14 +1,24 @@
 .lobby-screen {
   flex-direction: row;
   align-items: stretch;
-  gap: 24px;
+  gap: var(--space-5);
+  width: 100%;
+  max-width: 760px;
 }
 
 .lobby-panel {
-  width: 260px;
+  width: 280px;
+  flex-shrink: 0;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--space-3);
+}
+
+/* Lobby chat: fills the space next to the waiting room */
+.lobby-screen .chat {
+  flex: 1;
+  min-width: 0;
+  height: min(480px, calc(100dvh - 32px));
 }
 
 .counter {
@@ -26,14 +36,31 @@
 .player-list li {
   padding: 6px 10px;
   border: 1px solid transparent;
-  border-radius: 6px;
-  background: #1d1f27;
+  border-radius: var(--radius-sm);
+  background: var(--bg);
 }
 
 .player-list li.me {
-  border-color: #f2a541;
+  border-color: var(--accent);
 }
 
 .timer {
-  color: #f2a541;
+  color: var(--accent);
+}
+
+/* Phones: waiting room on top, chat below */
+@media (max-width: 680px) {
+  .lobby-screen {
+    flex-direction: column;
+    max-width: 480px;
+  }
+
+  .lobby-panel {
+    width: 100%;
+  }
+
+  .lobby-screen .chat {
+    flex: none;
+    height: 380px;
+  }
 }

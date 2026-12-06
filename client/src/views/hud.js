@@ -109,6 +109,17 @@ function controlsView() {
               { tag: "kbd", children: ["→"] },
             ],
           },
+          { tag: "span", children: ["or"] },
+          {
+            tag: "div",
+            attrs: { class: "arrow-keys" },
+            children: [
+              { tag: "kbd", attrs: { class: "key-up" }, children: ["W"] },
+              { tag: "kbd", children: ["A"] },
+              { tag: "kbd", children: ["S"] },
+              { tag: "kbd", children: ["D"] },
+            ],
+          },
           { tag: "span", children: ["Move"] },
         ],
       },

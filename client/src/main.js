@@ -4,6 +4,7 @@ import { view } from "./views/index.js";
 import { listenForGame } from "./game/messages.js";
 import { stopInput } from "./game/input.js";
 import { stopLoop } from "./game/loop.js";
+import { scrollChatToBottom, isChatNearBottom } from "./chatScroll.js";
 
 const JOIN_ERRORS = {
   nickname_taken: "That nickname is already taken.",
@@ -52,11 +53,11 @@ on("timer", (data) => {
 });
 
 on("chat", (data) => {
+  // Stay where the reader is if they scrolled up, unless it's our own message.
+  const follow = isChatNearBottom() || data.from === getState().nickname;
   const messages = [...getState().messages, data].slice(-100);
   setState({ messages });
-
-  const box = document.getElementById("chat-messages");
-  if (box) box.scrollTop = box.scrollHeight;
+  scrollChatToBottom(follow);
 });
 
 on("chat_error", (data) => {

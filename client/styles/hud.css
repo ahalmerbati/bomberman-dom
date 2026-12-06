@@ -1,6 +1,5 @@
 /* Left column of the game screen */
 .side-panel {
-  width: 240px;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -105,8 +104,9 @@
 /* Controls */
 .control {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: 8px 10px;
   margin-top: 8px;
   color: #b8bccb;
   font-size: 14px;
@@ -114,7 +114,7 @@
 
 .arrow-keys {
   display: grid;
-  grid-template-columns: repeat(3, 28px);
+  grid-template-columns: repeat(3, 26px);
   gap: 3px;
 }
 

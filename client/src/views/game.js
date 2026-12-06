@@ -2,7 +2,11 @@ import { chatView } from "./chat.js";
 import { sidePanelView } from "./hud.js";
 import { TILE, TILE_CLASSES } from "../game/constants.js";
 
-// Three columns: players panel | board | chat
+// Board border, in px (must match .board border-width in game.css).
+const BORDER = 4;
+
+// Three columns on wide screens: players panel | board | chat.
+// game.css rearranges them for tablets and phones.
 export function gameView(state) {
   return {
     tag: "article",
@@ -19,6 +23,8 @@ export function gameView(state) {
             children: [state.winner ? `Winner: ${state.winner}` : "Fight!"],
           },
           boardView(state),
+          { tag: "p", attrs: { class: "key-hint" }, children: ["Arrows or WASD to move · Space to drop a bomb"] },
+          touchControlsView(),
         ],
       },
       chatView(state),
@@ -26,23 +32,67 @@ export function gameView(state) {
   };
 }
 
+// The board is drawn at its real size (48px tiles) and scaled to fit
+// .board-wrap by loop.js, so all the pixel maths in the game stays the same.
 // The board has 4 layers on top of each other. Each layer is its own div
 // so adding a bomb never shifts the players (the framework matches children by position).
 // Bombs are the top layer so you can see the bomb you just dropped under your feet.
 function boardView(state) {
+  const rows = state.map.length;
+  const cols = rows > 0 ? state.map[0].length : 0;
+  const w = cols * TILE + BORDER * 2;
+  const h = rows * TILE + BORDER * 2;
+
   return {
     tag: "div",
-    attrs: { class: "board" },
+    attrs: {
+      id: "board-wrap",
+      class: "board-wrap",
+      style: `--board-w: ${w}; --board-h: ${h}`,
+    },
     children: [
-      tilesLayer(state.map),
-      { tag: "div", attrs: { class: "layer" }, children: state.explosions.map(flameView) },
       {
         tag: "div",
-        attrs: { class: "layer" },
-        children: state.gamePlayers.map((p, i) => playerView(p, i, state)),
+        attrs: { id: "board", class: "board" },
+        children: [
+          tilesLayer(state.map),
+          { tag: "div", attrs: { class: "layer" }, children: state.explosions.map(flameView) },
+          {
+            tag: "div",
+            attrs: { class: "layer" },
+            children: state.gamePlayers.map((p, i) => playerView(p, i, state)),
+          },
+          { tag: "div", attrs: { class: "layer" }, children: state.bombs.map(bombView) },
+          state.winner ? gameOverView(state) : null,
+        ],
       },
-      { tag: "div", attrs: { class: "layer" }, children: state.bombs.map(bombView) },
-      state.winner ? gameOverView(state) : null,
+    ],
+  };
+}
+
+// On-screen buttons for phones and tablets (hidden when there's a mouse).
+// input.js listens for presses on anything with data-dir / data-action.
+function touchControlsView() {
+  const pad = (dir, label, cls) => ({
+    tag: "button",
+    attrs: { type: "button", class: `pad-btn ${cls}`, "data-dir": dir, "aria-label": `Move ${dir}` },
+    children: [label],
+  });
+
+  return {
+    tag: "div",
+    attrs: { class: "touch-controls", "aria-label": "Touch controls" },
+    children: [
+      {
+        tag: "div",
+        attrs: { class: "dpad" },
+        children: [pad("up", "▲", "pad-up"), pad("left", "◀", "pad-left"), pad("right", "▶", "pad-right"), pad("down", "▼", "pad-down")],
+      },
+      {
+        tag: "button",
+        attrs: { type: "button", class: "bomb-btn", "data-action": "bomb", "aria-label": "Drop bomb" },
+        children: [{ tag: "img", attrs: { src: "assets/bomb.svg", alt: "" } }],
+      },
     ],
   };
 }

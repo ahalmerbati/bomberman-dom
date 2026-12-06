@@ -2,7 +2,8 @@
 
 import { setState, getState } from "../../framework/index.js";
 import { on } from "../socket.js";
-import { setTargets, startLoop, stopLoop } from "./loop.js";
+import { setTargets, startLoop, stopLoop, fitBoard } from "./loop.js";
+import { scrollChatToBottom } from "../chatScroll.js";
 import { startInput, stopInput, resendDirection } from "./input.js";
 
 let lastVisible = "";
@@ -19,6 +20,8 @@ export function listenForGame() {
       explosions: [],
       winner: null,
     });
+    fitBoard();
+    scrollChatToBottom(true);
     setTargets(data.players);
     startLoop();
     startInput();

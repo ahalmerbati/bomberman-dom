@@ -1,8 +1,14 @@
+.nickname-screen {
+  width: 100%;
+  max-width: 420px;
+  text-align: center;
+}
+
 .nickname-screen h1 {
-  font-size: 40px;
+  font-size: clamp(28px, 8vw, 40px);
 }
 
 .nickname-screen input {
-  width: 240px;
+  width: min(240px, 100%);
   font-size: 18px;
 }
